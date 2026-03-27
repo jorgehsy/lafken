@@ -201,6 +201,42 @@ export interface BucketProps {
    */
   lifeCycleRules?: Record<string, KeyLifeCycleRule>;
   /**
+   * Block public access to the S3 bucket.
+   *
+   * When set to `true`, all four public access block settings are enabled.
+   * You can also pass an object to configure each setting individually.
+   *
+   * @example
+   * // Block all public access
+   * { blockPublicAccess: true }
+   *
+   * @example
+   * // Custom configuration
+   * {
+   *   blockPublicAccess: {
+   *     blockPublicAcls: true,
+   *     blockPublicPolicy: true,
+   *     ignorePublicAcls: true,
+   *     restrictPublicBuckets: true,
+   *   }
+   * }
+   */
+  blockPublicAccess?:
+    | boolean
+    | {
+        blockPublicAcls?: boolean;
+        blockPublicPolicy?: boolean;
+        ignorePublicAcls?: boolean;
+        restrictPublicBuckets?: boolean;
+      };
+  /**
+   * Enforce SSL-only access to the S3 bucket.
+   *
+   * When enabled, a bucket policy is attached that denies any requests
+   * made over plain HTTP (non-SSL/TLS).
+   */
+  enforceSSL?: boolean;
+  /**
    * Indicates all objects from bucket should be deleted when bucket is destroyed
    */
   forceDestroy?: boolean;

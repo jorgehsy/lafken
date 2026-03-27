@@ -3,6 +3,8 @@ import { S3BucketAccelerateConfiguration } from '@cdktn/provider-aws/lib/s3-buck
 import { S3BucketAcl } from '@cdktn/provider-aws/lib/s3-bucket-acl';
 import { S3BucketLifecycleConfiguration } from '@cdktn/provider-aws/lib/s3-bucket-lifecycle-configuration';
 import { S3BucketNotification } from '@cdktn/provider-aws/lib/s3-bucket-notification';
+import { S3BucketPolicy } from '@cdktn/provider-aws/lib/s3-bucket-policy';
+import { S3BucketPublicAccessBlock } from '@cdktn/provider-aws/lib/s3-bucket-public-access-block';
 import { S3BucketVersioningA } from '@cdktn/provider-aws/lib/s3-bucket-versioning';
 import { enableBuildEnvVariable } from '@lafken/common';
 import { setupTestingStack } from '@lafken/resolver';
@@ -205,5 +207,69 @@ describe('Bucket', () => {
         },
       ],
     });
+  });
+
+  it('should create bucket with blockPublicAccess set to true', () => {
+    @BucketDecorator({
+      name: 'secure-bucket',
+      blockPublicAccess: true,
+    })
+    class SecureBucket {}
+
+    const { stack } = setupTestingStack();
+    new Bucket(stack, {
+      classResource: SecureBucket,
+    });
+
+    const synthesized = Testing.synth(stack);
+
+    expect(synthesized).toHaveResourceWithProperties(S3BucketPublicAccessBlock, {
+      bucket: '${aws_s3_bucket.secure-bucket-bucket.id}',
+      block_public_acls: true,
+      block_public_policy: true,
+      ignore_public_acls: true,
+      restrict_public_buckets: true,
+    });
+  });
+
+  it('should create bucket with custom blockPublicAccess config', () => {
+    @BucketDecorator({
+      name: 'partial-block-bucket',
+      blockPublicAccess: {
+        blockPublicAcls: true,
+        blockPublicPolicy: false,
+      },
+    })
+    class PartialBlockBucket {}
+
+    const { stack } = setupTestingStack();
+    new Bucket(stack, {
+      classResource: PartialBlockBucket,
+    });
+
+    const synthesized = Testing.synth(stack);
+
+    expect(synthesized).toHaveResourceWithProperties(S3BucketPublicAccessBlock, {
+      bucket: '${aws_s3_bucket.partial-block-bucket-bucket.id}',
+      block_public_acls: true,
+      block_public_policy: false,
+    });
+  });
+
+  it('should create bucket with enforceSSL', () => {
+    @BucketDecorator({
+      name: 'ssl-bucket',
+      enforceSSL: true,
+    })
+    class SslBucket {}
+
+    const { stack } = setupTestingStack();
+    new Bucket(stack, {
+      classResource: SslBucket,
+    });
+
+    const synthesized = Testing.synth(stack);
+
+    expect(synthesized).toHaveResource(S3BucketPolicy);
   });
 });

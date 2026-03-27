@@ -3,6 +3,8 @@ import { S3BucketAccelerateConfiguration } from '@cdktn/provider-aws/lib/s3-buck
 import { S3BucketAcl } from '@cdktn/provider-aws/lib/s3-bucket-acl';
 import { S3BucketLifecycleConfiguration } from '@cdktn/provider-aws/lib/s3-bucket-lifecycle-configuration';
 import { S3BucketNotification } from '@cdktn/provider-aws/lib/s3-bucket-notification';
+import { S3BucketPolicy } from '@cdktn/provider-aws/lib/s3-bucket-policy';
+import { S3BucketPublicAccessBlock } from '@cdktn/provider-aws/lib/s3-bucket-public-access-block';
 import { S3BucketVersioningA } from '@cdktn/provider-aws/lib/s3-bucket-versioning';
 import { cleanString } from '@lafken/common';
 import { lafkenResource, ResourceOutput } from '@lafken/resolver';
@@ -22,6 +24,8 @@ export class Bucket extends lafkenResource.make(S3Bucket) {
       versioned,
       lifeCycleRules,
       tags,
+      blockPublicAccess,
+      enforceSSL,
     } = getBucketInformation(props.classResource);
 
     super(scope, `${name}-bucket`, {
@@ -104,6 +108,44 @@ export class Bucket extends lafkenResource.make(S3Bucket) {
               storageClass: transition.storage,
             })),
           };
+        }),
+      });
+    }
+
+    const publicAccess = blockPublicAccess ?? props.blockPublicAccess;
+    if (publicAccess) {
+      const isBoolean = typeof publicAccess === 'boolean';
+      new S3BucketPublicAccessBlock(this, `${name}-public-access-block`, {
+        bucket: this.id,
+        blockPublicAcls: isBoolean ? publicAccess : publicAccess.blockPublicAcls,
+        blockPublicPolicy: isBoolean ? publicAccess : publicAccess.blockPublicPolicy,
+        ignorePublicAcls: isBoolean ? publicAccess : publicAccess.ignorePublicAcls,
+        restrictPublicBuckets: isBoolean
+          ? publicAccess
+          : publicAccess.restrictPublicBuckets,
+      });
+    }
+
+    const ssl = enforceSSL ?? props.enforceSSL;
+    if (ssl) {
+      new S3BucketPolicy(this, `${name}-ssl-policy`, {
+        bucket: this.id,
+        policy: JSON.stringify({
+          Version: '2012-10-17',
+          Statement: [
+            {
+              Sid: 'EnforceSSLOnly',
+              Effect: 'Deny',
+              Principal: '*',
+              Action: 's3:*',
+              Resource: [`\${${this.fqn}.arn}`, `\${${this.fqn}.arn}/*`],
+              Condition: {
+                Bool: {
+                  'aws:SecureTransport': 'false',
+                },
+              },
+            },
+          ],
         }),
       });
     }
