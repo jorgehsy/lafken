@@ -1,3 +1,4 @@
+import { CloudwatchLogGroup } from '@cdktn/provider-aws/lib/cloudwatch-log-group';
 import { LambdaFunction } from '@cdktn/provider-aws/lib/lambda-function';
 import { LambdaPermission } from '@cdktn/provider-aws/lib/lambda-permission';
 import type { Construct } from 'constructs';
@@ -79,6 +80,18 @@ export class LambdaHandler extends lafkenResource.make(LambdaFunction) {
         }
 
         this.addOverride('environment.variables', environments);
+      });
+    }
+
+    const logRetentionDays = LambdaHandler.getCurrentOrContextValue({
+      key: 'logRetentionDays',
+      ...contextValueProps,
+    });
+
+    if (logRetentionDays) {
+      new CloudwatchLogGroup(this, 'log-group', {
+        name: `/aws/lambda/${handlerName}`,
+        retentionInDays: logRetentionDays,
       });
     }
 

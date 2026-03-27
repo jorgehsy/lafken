@@ -91,6 +91,16 @@ export interface LambdaProps {
    * into the execution flow of your Lambda.
    */
   enableTrace?: boolean;
+  /**
+   * CloudWatch log retention period in days.
+   *
+   * Specifies how long Lambda execution logs are retained in CloudWatch.
+   * When set, a CloudWatch Log Group is explicitly created with the
+   * specified retention period.
+   *
+   * Common values: 1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653.
+   */
+  logRetentionDays?: number;
 }
 
 export interface LambdaMetadata {

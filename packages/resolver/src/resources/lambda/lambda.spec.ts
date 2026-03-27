@@ -1,3 +1,4 @@
+import { CloudwatchLogGroup } from '@cdktn/provider-aws/lib/cloudwatch-log-group';
 import { IamRolePolicy } from '@cdktn/provider-aws/lib/iam-role-policy';
 import { LambdaFunction } from '@cdktn/provider-aws/lib/lambda-function';
 import { type TerraformStack, Testing } from 'cdktn';
@@ -105,5 +106,51 @@ describe('Lambda handler', () => {
       policy:
         '${jsonencode({"Version" = "2012-10-17", "Statement" = [{"Effect" = "Allow", "Action" = ["s3:AbortMultipartUpload", "s3:CreateBucket", "s3:DeleteBucket", "s3:DeleteObject", "s3:DeleteObjectTagging", "s3:DeleteObjectVersion", "s3:DeleteObjectVersionTagging", "s3:GetBucketTagging", "s3:GetBucketVersioning", "s3:GetObject", "s3:GetObjectAttributes", "s3:GetObjectTagging", "s3:GetObjectVersion", "s3:GetObjectVersionAttributes", "s3:GetObjectVersionTagging", "s3:ListAllMyBuckets", "s3:ListBucket", "s3:ListBucketMultipartUploads", "s3:ListBucketVersions", "s3:ListMultipartUploadParts", "s3:PutObject", "s3:PutObjectTagging", "s3:PutObjectVersionTagging", "s3:ReplicateDelete", "s3:ReplicateObject", "s3:ReplicateTags", "s3:RestoreObject"], "Resource" = "*"}]})}',
     });
+  });
+
+  it('should create a lambda function with log retention', () => {
+    lambdaAssets.initializeMetadata({
+      foldername: '/temp',
+      filename: 'index',
+      className: 'Testing',
+      methods: ['foo'],
+      minify: false,
+    });
+    new LambdaHandler(stack, 'test-log', {
+      filename: 'index',
+      name: 'lambda-log',
+      foldername: '/temp',
+      originalName: 'test',
+      lambda: {
+        logRetentionDays: 14,
+      },
+    });
+
+    const synthesized = Testing.synth(stack);
+
+    expect(synthesized).toHaveResourceWithProperties(CloudwatchLogGroup, {
+      name: '/aws/lambda/test-log-app',
+      retention_in_days: 14,
+    });
+  });
+
+  it('should not create log group when logRetentionDays is not set', () => {
+    lambdaAssets.initializeMetadata({
+      foldername: '/temp',
+      filename: 'index',
+      className: 'Testing',
+      methods: ['foo'],
+      minify: false,
+    });
+    new LambdaHandler(stack, 'test-nolog', {
+      filename: 'index',
+      name: 'lambda-nolog',
+      foldername: '/temp',
+      originalName: 'test',
+    });
+
+    const synthesized = Testing.synth(stack);
+
+    expect(synthesized).not.toHaveResource(CloudwatchLogGroup);
   });
 });
