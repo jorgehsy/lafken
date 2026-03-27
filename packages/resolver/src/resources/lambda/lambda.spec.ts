@@ -106,4 +106,30 @@ describe('Lambda handler', () => {
         '${jsonencode({"Version" = "2012-10-17", "Statement" = [{"Effect" = "Allow", "Action" = ["s3:AbortMultipartUpload", "s3:CreateBucket", "s3:DeleteBucket", "s3:DeleteObject", "s3:DeleteObjectTagging", "s3:DeleteObjectVersion", "s3:DeleteObjectVersionTagging", "s3:GetBucketTagging", "s3:GetBucketVersioning", "s3:GetObject", "s3:GetObjectAttributes", "s3:GetObjectTagging", "s3:GetObjectVersion", "s3:GetObjectVersionAttributes", "s3:GetObjectVersionTagging", "s3:ListAllMyBuckets", "s3:ListBucket", "s3:ListBucketMultipartUploads", "s3:ListBucketVersions", "s3:ListMultipartUploadParts", "s3:PutObject", "s3:PutObjectTagging", "s3:PutObjectVersionTagging", "s3:ReplicateDelete", "s3:ReplicateObject", "s3:ReplicateTags", "s3:RestoreObject"], "Resource" = "*"}]})}',
     });
   });
+
+  it('should create a lambda function with arm64 architecture', () => {
+    lambdaAssets.initializeMetadata({
+      foldername: '/temp',
+      filename: 'index',
+      className: 'Testing',
+      methods: ['foo'],
+      minify: false,
+    });
+    new LambdaHandler(stack, 'test-arm', {
+      filename: 'index',
+      name: 'lambda-arm',
+      foldername: '/temp',
+      originalName: 'test',
+      lambda: {
+        architecture: 'arm64',
+      },
+    });
+
+    const synthesized = Testing.synth(stack);
+
+    expect(synthesized).toHaveResourceWithProperties(LambdaFunction, {
+      function_name: 'test-arm-app',
+      architectures: ['arm64'],
+    });
+  });
 });

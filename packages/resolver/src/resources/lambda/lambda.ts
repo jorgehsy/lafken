@@ -47,6 +47,11 @@ export class LambdaHandler extends lafkenResource.make(LambdaFunction) {
       services: props.lambda?.services,
     });
 
+    const architecture = LambdaHandler.getCurrentOrContextValue({
+      key: 'architecture',
+      ...contextValueProps,
+    });
+
     super(scope, id, {
       functionName: handlerName,
       role: roleArn,
@@ -61,6 +66,7 @@ export class LambdaHandler extends lafkenResource.make(LambdaFunction) {
         key: 'memory',
         ...contextValueProps,
       }),
+      architectures: architecture ? [architecture] : undefined,
       description: props.description,
       tracingConfig: {
         mode: props.lambda?.enableTrace ? 'Active' : 'PassThrough',

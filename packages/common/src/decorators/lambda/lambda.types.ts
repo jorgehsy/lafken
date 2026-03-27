@@ -91,6 +91,15 @@ export interface LambdaProps {
    * into the execution flow of your Lambda.
    */
   enableTrace?: boolean;
+  /**
+   * Lambda CPU architecture.
+   *
+   * Specifies the instruction set architecture for the Lambda function.
+   * ARM64 (Graviton2) offers better price-performance compared to x86_64.
+   *
+   * @default 'x86_64'
+   */
+  architecture?: 'x86_64' | 'arm64';
 }
 
 export interface LambdaMetadata {
