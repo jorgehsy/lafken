@@ -15,7 +15,37 @@ import type {
  */
 export type QueueOutputAttributes = 'arn' | 'id' | 'url';
 
+export interface DeadLetterQueueConfig {
+  /**
+   * Maximum number of times a message can be received before
+   * being sent to the dead-letter queue.
+   */
+  maxReceiveCount: number;
+  /**
+   * Message retention period for the DLQ in seconds.
+   *
+   * @default 1209600 (14 days)
+   */
+  retentionPeriod?: number;
+}
+
 export interface StandardProps {
+  /**
+   * Dead-letter queue configuration.
+   *
+   * When specified, a secondary SQS queue is created as a dead-letter queue.
+   * Messages that fail processing after `maxReceiveCount` attempts are
+   * automatically moved to the DLQ.
+   *
+   * @example
+   * {
+   *   deadLetterQueue: {
+   *     maxReceiveCount: 3,
+   *     retentionPeriod: 1209600, // 14 days
+   *   }
+   * }
+   */
+  deadLetterQueue?: DeadLetterQueueConfig;
   /**
    * Delivery delay in seconds.
    *

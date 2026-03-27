@@ -30,6 +30,15 @@ export class Queue extends lafkenResource.make(SqsQueue) {
   ) {
     const { handler } = props;
 
+    let dlq: SqsQueue | undefined;
+    if (handler.deadLetterQueue) {
+      dlq = new SqsQueue(scope, `${id}-dlq`, {
+        name: `${handler.queueName}-dlq${handler.isFifo ? '.fifo' : ''}`,
+        fifoQueue: handler.isFifo || undefined,
+        messageRetentionSeconds: handler.deadLetterQueue.retentionPeriod ?? 1209600,
+      });
+    }
+
     super(scope, `${id}-queue`, {
       name: `${handler.queueName}${handler.isFifo ? '.fifo' : ''}`,
       fifoQueue: handler.isFifo,
@@ -38,6 +47,12 @@ export class Queue extends lafkenResource.make(SqsQueue) {
       messageRetentionSeconds: handler.retentionPeriod,
       maxMessageSize: handler.maxMessageSizeBytes,
       delaySeconds: handler.deliveryDelay,
+      redrivePolicy: dlq
+        ? JSON.stringify({
+            deadLetterTargetArn: `\${${dlq.fqn}.arn}`,
+            maxReceiveCount: handler.deadLetterQueue!.maxReceiveCount,
+          })
+        : undefined,
     });
 
     this.isGlobal(scope.id, handler.queueName);

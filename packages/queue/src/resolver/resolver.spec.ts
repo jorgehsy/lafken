@@ -221,6 +221,57 @@ describe('queue resolver', () => {
       });
     });
 
+    it('should create a standard queue with dead letter queue', () => {
+      @Queue()
+      class TestQueue {
+        @Standard({
+          deadLetterQueue: {
+            maxReceiveCount: 3,
+            retentionPeriod: 1209600,
+          },
+        })
+        myStandard() {}
+      }
+
+      const { stack, module } = setupTestingStackWithModule();
+      const resolver = new QueueResolver();
+
+      resolver.create(module as unknown as AppModule, TestQueue);
+
+      const synthesized = Testing.synth(stack);
+      expect(synthesized).toHaveResourceWithProperties(SqsQueue, {
+        name: 'myStandard-dlq',
+        message_retention_seconds: 1209600,
+      });
+      expect(synthesized).toHaveResourceWithProperties(SqsQueue, {
+        name: 'myStandard',
+      });
+    });
+
+    it('should create a fifo queue with dead letter queue', () => {
+      @Queue()
+      class TestQueue {
+        @Fifo({
+          deadLetterQueue: {
+            maxReceiveCount: 5,
+          },
+        })
+        myFifo() {}
+      }
+
+      const { stack, module } = setupTestingStackWithModule();
+      const resolver = new QueueResolver();
+
+      resolver.create(module as unknown as AppModule, TestQueue);
+
+      const synthesized = Testing.synth(stack);
+      expect(synthesized).toHaveResourceWithProperties(SqsQueue, {
+        name: 'myFifo-dlq.fifo',
+        fifo_queue: true,
+        message_retention_seconds: 1209600,
+      });
+    });
+
     it('should call LambdaHandler with correct config', () => {
       @Queue()
       class TestQueue {
