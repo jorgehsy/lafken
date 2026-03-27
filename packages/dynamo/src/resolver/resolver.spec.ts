@@ -112,6 +112,29 @@ describe('dynamo resolver', () => {
       });
     });
 
+    it('should create a dynamo table with point in time recovery', async () => {
+      @Model({
+        pointInTimeRecovery: true,
+      })
+      class TestPitr {
+        @PartitionKey(String)
+        name: PrimaryPartition<string>;
+      }
+
+      const { stack } = setupTestingStack();
+      const resolver = new DynamoResolver([TestPitr]);
+
+      await resolver.beforeCreate(stack as unknown as AppModule);
+
+      const synthesized = Testing.synth(stack);
+      expect(synthesized).toHaveResourceWithProperties(DynamodbTable, {
+        name: 'TestPitr',
+        point_in_time_recovery: {
+          enabled: true,
+        },
+      });
+    });
+
     it('should create a dynamo table with stream', async () => {
       @Model({
         stream: {

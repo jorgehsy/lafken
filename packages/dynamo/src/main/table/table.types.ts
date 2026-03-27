@@ -303,6 +303,19 @@ export interface TableBase<T extends Function> {
    */
   ttl?: keyof OnlyNumber<T['prototype']>;
   /**
+   * Enable Point-in-Time Recovery (PITR) for the DynamoDB table.
+   *
+   * When enabled, DynamoDB maintains continuous backups of the table
+   * for the last 35 days. You can restore the table to any point in
+   * time during that period.
+   *
+   * @example
+   * {
+   *   pointInTimeRecovery: true
+   * }
+   */
+  pointInTimeRecovery?: boolean;
+  /**
    * Define the dyanamo table replication mode across another regions
    *
    * @example

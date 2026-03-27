@@ -67,6 +67,7 @@ export class Table extends lafkenResource.make(DynamodbTable) {
             enabled: true,
           }
         : undefined,
+      pointInTimeRecovery: modelProps.pointInTimeRecovery ? { enabled: true } : undefined,
       ...Table.getBillingModeProps(modelProps),
       replica: modelProps.replica,
     });

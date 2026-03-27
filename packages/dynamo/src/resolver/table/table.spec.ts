@@ -185,6 +185,30 @@ describe('Dynamo table', () => {
     });
   });
 
+  it('should create a simple dynamo table with point in time recovery', () => {
+    @Model({
+      pointInTimeRecovery: true,
+    })
+    class Test {
+      @PartitionKey(String)
+      name: PrimaryPartition<string>;
+    }
+
+    const { stack } = setupApp();
+
+    new Table(stack, {
+      classResource: Test,
+    });
+
+    const synthesized = Testing.synth(stack);
+    expect(synthesized).toHaveResourceWithProperties(DynamodbTable, {
+      name: 'Test',
+      point_in_time_recovery: {
+        enabled: true,
+      },
+    });
+  });
+
   it('should validate local secondary index without sort key', () => {
     @Model({
       indexes: [

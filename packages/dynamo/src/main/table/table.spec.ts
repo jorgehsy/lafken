@@ -74,4 +74,23 @@ describe('Model decorators', () => {
 
     expect(sortKey).toEqual('name');
   });
+
+  it('should store point in time recovery metadata', () => {
+    @Table({
+      name: 'test-model',
+      pointInTimeRecovery: true,
+    })
+    class Example {}
+
+    const metadata: ModelMetadata<typeof Example> = Reflect.getMetadata(
+      TableMetadataKeys.table,
+      Example
+    );
+
+    expect(metadata).toStrictEqual({
+      name: 'test-model',
+      indexes: [],
+      pointInTimeRecovery: true,
+    });
+  });
 });
